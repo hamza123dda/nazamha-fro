@@ -25,7 +25,6 @@ import {
   Send,
   UserCheck,
   Check,
-  Phone,
   Mail,
   Globe,
   Crown,
@@ -1191,18 +1190,8 @@ export default function DedicatedLandingPage() {
                   <Mail className="w-4 h-4 text-teal-400 shrink-0" />
                   <div>
                     <span className="text-[10px] text-slate-500 block mb-0.5">{isAr ? "البريد الإلكتروني المباشر:" : "Direct Email:"}</span>
-                    <a href="mailto:no-reply@alshariyaa.com" dir="ltr" className="hover:text-white transition font-mono font-bold">
-                      no-reply@alshariyaa.com
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-emerald-500/30 transition">
-                  <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <div>
-                    <span className="text-[10px] text-slate-500 block mb-0.5">{isAr ? "الهاتف وخدمة واتساب المباشرة:" : "Phone & WhatsApp Support:"}</span>
-                    <a href="https://wa.me/201012486445" target="_blank" rel="noopener noreferrer" dir="ltr" className="hover:text-white transition font-mono font-bold text-emerald-300">
-                      01012486445
+                    <a href="mailto:alihyden@pm.me" dir="ltr" className="hover:text-white transition font-mono font-bold">
+                      alihyden@pm.me
                     </a>
                   </div>
                 </div>
