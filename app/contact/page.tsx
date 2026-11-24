@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingFooter } from "@/components/landing/LandingFooter";
-import { Mail, Phone, Clock, MessageSquare, Send, CheckCircle2, ArrowRight } from "lucide-react";
+import { Mail, Clock, MessageSquare, Send, CheckCircle2, ArrowRight } from "lucide-react";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -69,20 +69,8 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <span className="text-xs text-slate-400 block mb-0.5">البريد الإلكتروني المعتمد:</span>
-                    <a href="mailto:no-reply@alshariyaa.com" className="text-white hover:text-teal-400 font-mono text-sm">
-                      no-reply@alshariyaa.com
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400 shrink-0">
-                    <Phone className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-xs text-slate-400 block mb-0.5">الهاتف وخدمة واتساب المباشرة:</span>
-                    <a href="https://wa.me/201012486445" target="_blank" rel="noopener noreferrer" className="text-white hover:text-teal-400 font-mono text-sm" dir="ltr">
-                      01012486445
+                    <a href="mailto:alihyden@pm.me" className="text-white hover:text-teal-400 font-mono text-sm">
+                      alihyden@pm.me
                     </a>
                   </div>
                 </div>
@@ -109,12 +97,10 @@ export default function ContactPage() {
                 نوفر للمراكز الكبرى باقات مخصصة تشمل تدريباً كاملاً للمساعدين وربط أجهزة الحضور ودمج بوابات الدفع.
               </p>
               <a
-                href="https://wa.me/201012486445"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="mailto:alihyden@pm.me"
                 className="inline-flex items-center gap-2 text-xs font-bold text-teal-300 hover:text-teal-200"
               >
-                <span>تحدث مباشرة عبر واتساب</span>
+                <span>تحدث مباشرة عبر البريد الإلكتروني</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>

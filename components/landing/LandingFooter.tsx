@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { GraduationCap, ShieldCheck, Mail, Phone, Clock, Lock } from "lucide-react";
+import { GraduationCap, ShieldCheck, Mail, Clock, Lock } from "lucide-react";
 import { PaymentBadges } from "./PaymentBadges";
 
 interface LandingFooterProps {
@@ -115,17 +115,8 @@ export function LandingFooter({ lang = "ar" }: LandingFooterProps) {
                 <Mail className="w-4 h-4 text-teal-400 mt-0.5 shrink-0" />
                 <div>
                   <span className="text-[11px] text-slate-500 block mb-0.5">{isAr ? "البريد الإلكتروني:" : "Email:"}</span>
-                  <a href="mailto:no-reply@alshariyaa.com" dir="ltr" className="hover:text-white transition-colors font-mono">
-                    no-reply@alshariyaa.com
-                  </a>
-                </div>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-teal-400 mt-0.5 shrink-0" />
-                <div>
-                  <span className="text-[11px] text-slate-500 block mb-0.5">{isAr ? "الهاتف وواتساب:" : "Phone & WhatsApp:"}</span>
-                  <a href="https://wa.me/201012486445" target="_blank" rel="noopener noreferrer" dir="ltr" className="hover:text-white transition-colors font-mono font-bold">
-                    01012486445
+                  <a href="mailto:alihyden@pm.me" dir="ltr" className="hover:text-white transition-colors font-mono">
+                    alihyden@pm.me
                   </a>
                 </div>
               </li>

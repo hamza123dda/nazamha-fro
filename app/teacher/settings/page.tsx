@@ -209,14 +209,12 @@ export default function SettingsPage() {
               فريق الدعم الفني متواجد دائماً لمساعدتك في أي استفسار أو مشكلة تواجهك في المنصة.
             </p>
             <a
-              href="https://wa.me/201012486445"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="mailto:alihyden@pm.me"
               className="btn btn-primary"
-              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", backgroundColor: "#25D366", borderColor: "#25D366", color: "white", padding: "0.75rem", fontSize: "1rem" }}
+              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", backgroundColor: "#14b8a6", borderColor: "#14b8a6", color: "white", padding: "0.75rem", fontSize: "1rem" }}
             >
               <MessageCircle size={20} />
-              تواصل معنا عبر واتساب
+              تواصل معنا عبر البريد الإلكتروني
             </a>
           </div>
         </div>

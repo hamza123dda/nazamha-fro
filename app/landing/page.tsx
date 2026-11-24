@@ -939,21 +939,23 @@ export default function DedicatedLandingPage() {
                       // زر واتساب للمستخدمين بالجنيه المصري (مصر)
                       <div>
                         <a
-                          href={`https://wa.me/201012486445?text=${encodeURIComponent(
+                          href={`mailto:alihyden@pm.me?subject=${encodeURIComponent(
+                            isAr
+                              ? `طلب اشتراك: ${p.nameAr}`
+                              : `Subscription Request: ${p.nameEn}`
+                          )}&body=${encodeURIComponent(
                             isAr
                               ? `السلام عليكم، أرغب في الاشتراك في ${p.nameAr} بقيمة ${p.priceEGP.toLocaleString()} جنيه مصري سنوياً. يرجى تزويدي بطرق الدفع وتفعيل الحساب فورياً.`
                               : `Hello, I'd like to subscribe to the ${p.nameEn} for ${p.priceEGP.toLocaleString()} EGP/year. Please provide payment and activation details.`
                           )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-full py-3.5 px-4 rounded-xl font-black text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 bg-[#25D366] hover:bg-[#20ba59] text-slate-950 shadow-emerald-500/25"
+                          className="w-full py-3.5 px-4 rounded-xl font-black text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 bg-teal-500 hover:bg-teal-400 text-slate-950 shadow-teal-500/25"
                         >
-                          <MessageSquare className="w-4 h-4 fill-slate-950" />
-                          <span>{isAr ? "تواصل عبر واتساب للاشتراك" : "Contact via WhatsApp"}</span>
+                          <Mail className="w-4 h-4" />
+                          <span>{isAr ? "تواصل عبر البريد للاشتراك" : "Contact via Email"}</span>
                         </a>
 
-                        <p className="text-[10px] text-center text-emerald-400 font-medium mt-2 flex items-center justify-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <p className="text-[10px] text-center text-teal-400 font-medium mt-2 flex items-center justify-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
                           <span>{isAr ? "دفع سهل عبر فودافون كاش وإنستاباي" : "Pay via Vodafone Cash & InstaPay"}</span>
                         </p>
                       </div>
