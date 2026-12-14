@@ -32,15 +32,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     async function init() {
       try {
         const [u, settings] = await Promise.all([
-          AuthService.getUser().catch(() => null),
+          AuthService.getUser({ throwOnError: true }),
           SystemSettingsService.getSettings().catch(() => null),
         ]);
         if (cancelled) return;
         setUser(u);
         if (settings?.site_name) setSiteName(settings.site_name);
-      } finally {
-        if (!cancelled) setReady(true);
+      } catch (error) {
+        // The API client is already navigating to login. Do not mount a second /auth/me check.
+        if ((error as { status?: number })?.status === 401) return;
       }
+      if (!cancelled) setReady(true);
     }
 
     init();

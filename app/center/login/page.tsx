@@ -33,10 +33,7 @@ export default function CenterLoginPage() {
     setLoading(true);
     setErrorMsg("");
     try {
-      const res = await AuthService.centerLogin(email, password);
-      if ((res as any).token) {
-        document.cookie = `token=${(res as any).token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
-      }
+      await AuthService.centerLogin(email, password);
       window.location.href = "/center";
     } catch (err) {
       setErrorMsg(getLoginErrorMessage(err));

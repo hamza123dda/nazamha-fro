@@ -18,17 +18,8 @@ export default function AdminLoginPage() {
     setLoading(true);
     setErrorMsg("");
     try {
-      const res = await AuthService.adminLogin(email, password);
-      AuthService.clearUserCache();
-      AuthService.cacheAdminUser(res.admin);
-      // Set the token as a client-side cookie so the Edge middleware can read it.
-      // In production the backend cookie is cross-origin and won't be forwarded
-      // to the frontend domain, so we set it explicitly here from the response body.
-      if ((res as any).token) {
-        // Store in cookie for middleware (same-origin: middleware reads frontend domain cookies)
-        document.cookie = `token=${(res as any).token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
-      }
-      window.location.href = "/admin";
+      await AuthService.adminLogin(email, password);
+      window.location.replace("/admin");
     } catch (err) {
       setErrorMsg(getLoginErrorMessage(err));
     } finally {

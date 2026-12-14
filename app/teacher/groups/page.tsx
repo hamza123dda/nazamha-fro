@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { FolderPlus, CalendarCheck } from "lucide-react";
 import { AuthService } from "@/lib/services/authService";
+import { api } from "@/lib/apiClient";
 import { GradesService } from "@/lib/services/gradesService";
 import { StudentsService } from "@/lib/services/studentsService";
 import { SubTeachersService } from "@/lib/services/subTeachersService";
@@ -71,17 +72,7 @@ export default function GroupsPage() {
     }
     setSyncingCalendar(true);
     try {
-      const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-      const token = typeof window !== "undefined" ? localStorage.getItem("ot_token") : null;
-      const res = await fetch(`${base}/groups/calendar-sync-url`, {
-        method: "GET",
-        credentials: "include",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) {
-        throw new Error("فشل تجهيز رابط مزامنة التقويم");
-      }
-      const { teacherId, sig } = await res.json();
+      const { teacherId, sig } = await api.get<{ teacherId: string; sig: string }>("/groups/calendar-sync-url");
       const urls = getCalendarUrls(teacherId, sig);
       setCalendarSyncInfo(urls);
 

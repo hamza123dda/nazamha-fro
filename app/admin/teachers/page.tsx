@@ -49,7 +49,7 @@ export default function TeachersManagementPage() {
     if (fetching.current || busy.current) return;
     fetching.current = true; setRefreshing(true);
     try {
-      const user = await AuthService.getUser();
+      const user = await AuthService.getUser({ throwOnError: true });
       if (!user?.is_super_admin) { router.replace(user?.is_admin ? "/admin" : "/admin/login"); return; }
       setAuthorized(true);
       const [rows, planRows, countRows] = await Promise.allSettled([
@@ -152,10 +152,11 @@ export default function TeachersManagementPage() {
   const inputError = (key: keyof TeacherForm) => formErrors[key] && <span id={`teacher-error-${key}`} className="admin-inline-error">{formErrors[key]}</span>;
   const errorProps = (key: keyof TeacherForm) => ({ "aria-invalid": !!formErrors[key], "aria-describedby": formErrors[key] ? `teacher-error-${key}` : undefined });
 
-  if (loading || !authorized) return <div className="admin-dashboard" role="status">جاري التحقق من صلاحيات إدارة المدرسين…</div>;
+  if (loading || (!authorized && !error)) return <div className="admin-dashboard" role="status">جاري التحقق من صلاحيات إدارة المدرسين…</div>;
+  if (!authorized) return <div className="admin-dashboard"><h1>إدارة المدرسين</h1><div className="admin-notice admin-notice-error" role="alert"><AlertCircle size={20} /><p>{error}</p><button className="btn btn-secondary" disabled={refreshing} onClick={() => void loadData()}>إعادة المحاولة</button></div></div>;
   return <div className="admin-dashboard admin-teacher-management">
     <header className="admin-page-header admin-dashboard-header"><div className="admin-page-title"><span className="admin-eyebrow"><Shield size={14} /> إدارة الحسابات — للسوبر أدمن</span><h1>إدارة المدرسين</h1><p className="admin-page-subtitle">إضافة المدرسين وتعديل بياناتهم ومتابعة المميزات والاشتراكات.</p></div><div className="admin-page-actions"><Link href="/admin" className="btn btn-secondary">لوحة التحكم</Link><AdminReportButton disabled={disabled || !!error || !authorized} getReport={() => buildTeachersReport(teachers, true, "", "all", counts)} /><button className="btn btn-secondary" disabled={disabled} onClick={() => void loadData()}><RefreshCw size={15} className={refreshing ? "admin-spinning" : ""} />تحديث</button><button className="btn btn-primary" disabled={disabled} onClick={() => openForm()}><UserPlus size={16} />إضافة مدرس جديد</button></div></header>
-    {error && <div className="admin-notice admin-notice-error" role="alert"><AlertCircle size={20} /><p>{error}</p><AdminReportButton disabled={disabled || !!error || !authorized} getReport={() => buildTeachersReport(teachers, true, "", "all", counts)} /><button className="btn btn-secondary" disabled={disabled} onClick={() => void loadData()}>إعادة المحاولة</button></div>}
+    {error && <div className="admin-notice admin-notice-error" role="alert"><AlertCircle size={20} /><p>{error}</p><button className="btn btn-secondary" disabled={disabled} onClick={() => void loadData()}>إعادة المحاولة</button></div>}
     {plansUnavailable && <div className="admin-notice" role="status"><AlertTriangle size={18} /><p>تعذر تحميل الباقات. يمكنك إضافة مدرس بدون باقة، أو إعادة التحديث.</p></div>}
     {!counts && !error && <p className="admin-muted">أعداد الطلاب والمجموعات غير متاحة حاليًا؛ أعد التحديث للمحاولة.</p>}
     <div className="admin-teacher-metrics">{[

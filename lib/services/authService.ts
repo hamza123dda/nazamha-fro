@@ -101,10 +101,13 @@ export const AuthService = {
     return res;
   },
 
-  async getUser(): Promise<Teacher | null> {
+  async getUser(options: { throwOnError?: boolean } = {}): Promise<Teacher | null> {
     const cached = appCache.get<Teacher>(AUTH_CACHE_KEY);
     if (cached) return cached;
-    const user = await api.get<Teacher>("/auth/me").catch(() => null);
+    const user = await api.get<Teacher>("/auth/me").catch((error: unknown) => {
+      if (options.throwOnError) throw error;
+      return null;
+    });
     if (user) { appCache.set(AUTH_CACHE_KEY, user, 5 * 60 * 1000); AttendanceQueue.restore(user.id); }
     return user;
   },

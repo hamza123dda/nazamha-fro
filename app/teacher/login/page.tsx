@@ -46,12 +46,7 @@ export default function TeacherLoginPage() {
     setLoading(true);
     setErrorMsg("");
     try {
-      const res = await AuthService.login(email, password);
-      const token = (res as any).token;
-      // Set token as client-accessible cookie so Next.js middleware can read it
-      if (token) {
-        document.cookie = `token=${token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
-      }
+      await AuthService.login(email, password);
       window.location.href = "/teacher";
     } catch (err) {
       setErrorMsg(getLoginErrorMessage(err));

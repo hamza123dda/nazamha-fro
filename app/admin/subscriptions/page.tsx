@@ -28,14 +28,16 @@ export default function AdminSubscriptionsPage() {
     setPage(1); setFilters(previous => previous[key] === value ? previous : { ...previous, [key]: value });
   };
   useEffect(() => {
+    if (authorized) return;
     let cancelled = false;
-    AuthService.getUser().then(user => {
+    setLoading(true); setError("");
+    AuthService.getUser({ throwOnError: true }).then(user => {
       if (cancelled) return;
       if (!user?.is_super_admin) { router.replace(user?.is_admin ? "/admin" : "/admin/login"); return; }
       setAuthorized(true);
-    }).catch(() => { if (!cancelled) setError("تعذر التحقق من صلاحيات الحساب."); });
+    }).catch(() => { if (!cancelled) { setError("تعذر الاتصال بالسيرفر للتحقق من صلاحيات الحساب. أعد المحاولة."); setLoading(false); } });
     return () => { cancelled = true; };
-  }, [router]);
+  }, [router, revision, authorized]);
   useEffect(() => {
     const timer = setTimeout(() => updateFilter("search", search.trim()), 350);
     return () => clearTimeout(timer);

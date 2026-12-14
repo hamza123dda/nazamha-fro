@@ -1,5 +1,10 @@
 import { appCache } from "@/lib/appCache";
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+// Browser requests share the app's cookies. Server-rendered metadata needs an absolute URL.
+function apiBase(): string {
+  return typeof window === "undefined"
+    ? (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/+$/, "")
+    : "/api";
+}
 const ENABLE_LOGS = process.env.NEXT_PUBLIC_ENABLE_API_LOGS === 'true';
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -32,7 +37,7 @@ async function getCsrfToken(): Promise<string> {
   if (csrfToken) return csrfToken;
   if (pendingCsrf) return pendingCsrf;
   pendingCsrf = (async () => {
-    const res = await apiFetch(`${BASE_URL.replace(/\/api$/, "")}/api/csrf-token`, { credentials: "include" });
+    const res = await apiFetch(`${apiBase()}/csrf-token`, { credentials: "include", cache: "no-store" });
     if (!res.ok) throw new Error("تعذر تجهيز الاتصال الآمن بالخادم.");
     const data = await res.json();
     csrfToken = data.csrfToken;
@@ -55,21 +60,11 @@ function handleAuthFailure(currentPath: string): void {
   if (isHandlingAuthFailure) return;
   isHandlingAuthFailure = true;
 
-  const isAdminPage = currentPath.startsWith("/admin");
-  const isCenterPage = currentPath.startsWith("/center");
-
-  // Small delay so in-flight state updates finish before navigation
-  setTimeout(() => {
-    if (isAdminPage) {
-      window.location.href = "/admin/login";
-    } else if (isCenterPage) {
-      window.location.href = "/center/login";
-    } else {
-      window.location.href = "/teacher/login";
-    }
-    // Reset after navigation (relevant for SPA back-navigation scenarios)
-    isHandlingAuthFailure = false;
-  }, 50);
+  appCache.clear();
+  resetCsrfToken();
+  const area = currentPath.startsWith("/admin") ? "admin" :
+    currentPath.startsWith("/center") ? "center" : "teacher";
+  window.location.replace(`/${area}/login?expired=1`);
 }
 
 /** Call this after a successful login to reset the guard and clear old CSRF token */
@@ -79,7 +74,7 @@ export function resetAuthFailureGuard(): void {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const logEnabled=ENABLE_LOGS&&!/^\/(?:attendance|students)(?:[/?]|$)/.test(path);
+  const logEnabled=ENABLE_LOGS&&!path.startsWith("/auth/")&&!/^\/(?:attendance|students)(?:[/?]|$)/.test(path);
   const generation = appCache.generation();
   const method = (options.method || "GET").toUpperCase();
   const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
@@ -125,7 +120,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       }
     }
   };
-  const send = () => apiFetch(`${BASE_URL}${path}`, {
+  const send = () => apiFetch(`${apiBase()}${path}`, {
     ...options,
     headers,
     credentials: "include",
@@ -162,7 +157,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     if (res.status === 403 && forbiddenBody?.error_code === "EBADCSRFTOKEN" && MUTATING.has(method)) {
       csrfToken = null;
       const retryHeaders = { ...headers, "x-csrf-token": await getCsrfToken().catch(() => "") };
-      const retry = await apiFetch(`${BASE_URL}${path}`, { ...options, headers: retryHeaders, credentials: "include", cache: "no-store" });
+      const retry = await apiFetch(`${apiBase()}${path}`, { ...options, headers: retryHeaders, credentials: "include", cache: "no-store" });
       ensureCurrentAccount();
       if (retry.ok) {
         invalidateMutation();
@@ -174,20 +169,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
         }
         return data;
       }
-      // retry also failed — fall through using the retry response for error extraction
-      const retryRawText = await retry.text().catch(() => "");
-      let retryErr: Record<string, unknown> = {};
-      try { retryErr = retryRawText ? JSON.parse(retryRawText) : {}; } catch {
-        if (logEnabled) {
-          console.error(`❌ API Error ${method} ${path} (retry): non-JSON response (${retry.status}):`, retryRawText.slice(0, 500));
-        }
-      }
-      const retryMsg = (retryErr.message as string | undefined);
-      const retryIsArabic = retryMsg ? /[\u0600-\u06FF]/.test(retryMsg) : false;
-      const retryError:Error & {status?:number;error_code?:unknown} = new Error(retryIsArabic ? retryMsg! : "حدث خطأ أثناء تنفيذ العملية. يرجى المحاولة مرة أخرى.");
-      retryError.status = retry.status;
-      if (retryErr.error_code) retryError.error_code = retryErr.error_code;
-      throw retryError;
+      // A session can expire during CSRF refresh. Use the same error handling.
+      res = retry;
     }
     if (res.status === 401 && typeof window !== "undefined") {
       const currentPath = window.location.pathname;
@@ -208,9 +191,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
           throw error;
         }
 
-        // Admin/Center pages: use dedup guard then hard-redirect
+        // Reject the failed read below, so callers cannot mistake a 401 for data.
         handleAuthFailure(currentPath);
-        return undefined as T;
       }
     }
 

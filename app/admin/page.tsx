@@ -59,7 +59,7 @@ export default function AdminPage() {
     fetching.current = true;
     setRefreshing(true);
     try {
-      const currentUser = await AuthService.getUser();
+      const currentUser = await AuthService.getUser({ throwOnError: true });
       if (!currentUser?.is_admin) { router.replace("/admin/login"); return; }
       setUser(currentUser);
       const [teacherResult, countResult, settingsResult] = await Promise.allSettled([

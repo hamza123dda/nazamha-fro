@@ -43,6 +43,13 @@ export function middleware(req: NextRequest) {
   const isCenter = payload?.user_type === "center" || payload?.user_type === "staff";
   const isAuthenticated = !!payload;
 
+  // A revoked session can still decode and have a future expiration date.
+  // Only the public sign-in pages may bypass the optimistic redirect after a 401.
+  if (req.nextUrl.searchParams.get("expired") === "1" &&
+      ["/admin/login", "/teacher/login", "/center/login"].includes(pathname)) {
+    return NextResponse.next();
+  }
+
   // /admin/login → redirect to /admin if already logged in as admin
   if (pathname === "/admin/login") {
     if (isAdmin) return NextResponse.redirect(new URL("/admin", req.url));
